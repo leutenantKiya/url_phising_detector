@@ -4,6 +4,7 @@
 
 import io
 import json
+import platform
 import random
 import sys
 import time
@@ -164,7 +165,12 @@ def main() -> None:
 
     (ROOT / "models").mkdir(exist_ok=True)
     (ROOT / "reports").mkdir(exist_ok=True)
-    joblib.dump(artifact, ROOT / "models" / "phishguard.joblib")
+    # Pickle XGBoost hanya bisa dibaca di OS tempat ia dibuat, jadi nama file mengikuti OS.
+    if platform.system() == "Windows":
+        model_path = ROOT / "models" / "phishguard_windows.joblib"
+    else:
+        model_path = ROOT / "models" / "phishguard_linux.joblib"
+    joblib.dump(artifact, model_path)
     metrics = {
         "results": results,
         "rule_baseline_accuracy": eda["rule_accuracy"],
@@ -173,9 +179,9 @@ def main() -> None:
                   "homograph": len(homograph_rows), "idn": len(idn_rows)},
         "homograph_examples": homograph_hosts[:12],
     }
-    (ROOT / "reports" / "metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False))
-    (ROOT / "reports" / "eda.json").write_text(json.dumps(eda, indent=2, ensure_ascii=False))
-    print(f"Selesai dalam {time.time() - t0:.0f} detik. Model: models/phishguard.joblib")
+    (ROOT / "reports" / "metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")
+    (ROOT / "reports" / "eda.json").write_text(json.dumps(eda, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Selesai dalam {time.time() - t0:.0f} detik. Model: models/{model_path.name}")
 
 
 if __name__ == "__main__":

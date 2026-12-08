@@ -10,7 +10,7 @@ uv run python scripts/train.py
 uv run streamlit run app.py
 ```
 
-`scripts/train.py` memakai `data/PhiUSIIL_Phishing_URL_Dataset.csv`, atau mengunduhnya dari UCI kalau belum ada. Hasilnya `models/phishguard.joblib`, `reports/metrics.json`, dan `reports/eda.json`, yang dibaca oleh `app.py`.
+`scripts/train.py` memakai `data/PhiUSIIL_Phishing_URL_Dataset.csv`, atau mengunduhnya dari UCI kalau belum ada. Hasilnya `models/phishguard_windows.joblib` (kalau dijalankan di Windows) atau `models/phishguard_linux.joblib` (Linux/macOS), `reports/metrics.json`, dan `reports/eda.json`, yang dibaca oleh `app.py`.
 
 ## Isi folder
 

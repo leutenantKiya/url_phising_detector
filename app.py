@@ -1,4 +1,5 @@
 import json
+import platform
 from pathlib import Path
 
 import altair as alt
@@ -11,7 +12,11 @@ import xgboost as xgb
 from phishguard.features import extract_features, to_matrix
 
 ROOT = Path(__file__).parent
-MODEL_PATH = ROOT / "models" / "phishguard.joblib"
+# Pickle XGBoost tidak portabel antar OS (format rng_state beda), jadi tiap OS punya file model sendiri.
+if platform.system() == "Windows":
+    MODEL_PATH = ROOT / "models" / "phishguard_windows.joblib"
+else:
+    MODEL_PATH = ROOT / "models" / "phishguard_linux.joblib"
 METRICS_PATH = ROOT / "reports" / "metrics.json"
 EDA_PATH = ROOT / "reports" / "eda.json"
 
@@ -56,7 +61,7 @@ def load_model():
 
 @st.cache_data
 def load_json(path: Path):
-    return json.loads(path.read_text()) if path.exists() else None
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
 def predict(artifact: dict, scenario: str, feats: dict):
@@ -106,7 +111,8 @@ st.title("Cek URL Phishing")
 st.caption("Model XGBoost yang menilai URL hanya dari teks domainnya. Dilatih pada dataset PhiUSIIL (UCI, 235.795 URL).")
 
 if artifact is None:
-    st.error("Model belum ada. Jalankan `uv run python scripts/train.py` di folder proyek, lalu muat ulang halaman ini.")
+    st.error(f"Model `models/{MODEL_PATH.name}` untuk OS ini belum ada. Jalankan `uv run python scripts/train.py` "
+             "di folder proyek, lalu muat ulang halaman ini.")
     st.stop()
 
 if "url" not in st.session_state:
