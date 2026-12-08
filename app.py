@@ -109,9 +109,6 @@ artifact = load_model()
 metrics = load_json(METRICS_PATH)
 eda = load_json(EDA_PATH)
 
-st.title("Cek URL Phishing")
-st.caption("Model XGBoost yang menilai URL hanya dari teks domainnya. Dilatih pada dataset PhiUSIIL (UCI, 235.795 URL).")
-
 if artifact is None:
     st.error(f"Model `models/{MODEL_PATH.name}` untuk OS ini belum ada. Jalankan `uv run python scripts/train.py` "
              "di folder proyek, lalu muat ulang halaman ini.")
@@ -128,7 +125,9 @@ def use_example(example: str) -> None:
 
 
 # Baris atas: kiri input, kanan hasil. Semua yang dipakai untuk memeriksa URL muat satu layar.
+st.title("Cek URL Phishing")
 col_input, col_result = st.columns(2, gap="large")
+col_input.caption("Model XGBoost yang menilai URL hanya dari teks domainnya. Dilatih pada dataset PhiUSIIL (UCI, 235.795 URL).")
 
 with col_input:
     with st.form("check"):
@@ -139,6 +138,7 @@ with col_input:
     cols = st.columns(3)
     for i, (label, example) in enumerate(EXAMPLES.items()):
         cols[i % 3].button(label, key=f"ex{i}", width="stretch", on_click=use_example, args=(example,))
+
 
 with col_result:
     run = submitted or st.session_state.pop("run", False)
@@ -156,21 +156,25 @@ with col_result:
 
             getattr(st, kind)(f"**{label}**. Peluang phishing {prob_c:.0%} (batas phishing {thr_c:.0%}).")
 
-            ascii_host = feats["host"].encode("idna").decode("ascii", "ignore") if feats["n_non_ascii"] else feats["host"]
-            st.markdown(f"Domain yang dinilai: `{feats['host']}`  \nDomain terdaftar: `{feats['registered_domain']}`")
-            if ascii_host != feats["host"]:
-                st.markdown(f"Bentuk asli yang dikirim browser: `{ascii_host}`")
+            # Dibuat setelah kotak vonis supaya vonis tetap di atas, selebar kolom hasil
+            col_result_1, col_result_2 = st.columns(2, gap="small")
 
-            st.markdown("**Alasan utama**")
-            for line in reasons(contribs_c, feats, toward_phishing=prob_c >= 0.5) or ["Tidak ada fitur yang menonjol."]:
-                st.markdown(f"- {line}")
+            with col_result_1:
+                ascii_host = feats["host"].encode("idna").decode("ascii", "ignore") if feats["n_non_ascii"] else feats["host"]
+                st.markdown(f"Domain yang dinilai: `{feats['host']}`  \nDomain terdaftar: `{feats['registered_domain']}`")
+                if ascii_host != feats["host"]:
+                    st.markdown(f"Bentuk asli yang dikirim browser: `{ascii_host}`")
 
-            st.markdown("**Dengan dan tanpa fitur homograph**")
-            left, right = st.columns(2)
-            left.metric("Tanpa fitur homograph (skenario B)", f"{prob_b:.0%}", verdict(prob_b, thr_b)[0], delta_color="off")
-            right.metric("Dengan fitur homograph (skenario C)", f"{prob_c:.0%}", label, delta_color="off")
-            if feats["mixed_script"] or feats["skeleton_brand_match"]:
-                st.caption("Domain ini memakai huruf yang mirip dengan huruf Latin. Di layar terlihat seperti nama asli, tapi bagi komputer berbeda.")
+                st.markdown("**Alasan utama**")
+                for line in reasons(contribs_c, feats, toward_phishing=prob_c >= 0.5) or ["Tidak ada fitur yang menonjol."]:
+                    st.markdown(f"- {line}")
+
+            with col_result_2:
+                st.markdown("**Dengan dan tanpa fitur homograph**")
+                st.metric("Tanpa fitur homograph (skenario B)", f"{prob_b:.0%}", verdict(prob_b, thr_b)[0], delta_color="off")
+                st.metric("Dengan fitur homograph (skenario C)", f"{prob_c:.0%}", label, delta_color="off")
+                if feats["mixed_script"] or feats["skeleton_brand_match"]:
+                    st.caption("Domain ini memakai huruf yang mirip dengan huruf Latin. Di layar terlihat seperti nama asli, tapi bagi komputer berbeda.")
 
 st.divider()
 
