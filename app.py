@@ -51,7 +51,9 @@ EXAMPLES = {
     "tokopedia.com/cart": "https://www.tokopedia.com/cart",
 }
 
-st.set_page_config(page_title="Cek URL Phishing", layout="centered")
+st.set_page_config(page_title="Cek URL Phishing", layout="wide")
+# Rapatkan jarak atas halaman supaya bagian pemeriksaan muat satu layar
+st.markdown("<style>.block-container{padding-top:2rem;padding-bottom:1rem}</style>", unsafe_allow_html=True)
 
 
 @st.cache_resource
@@ -107,9 +109,6 @@ artifact = load_model()
 metrics = load_json(METRICS_PATH)
 eda = load_json(EDA_PATH)
 
-st.title("Cek URL Phishing")
-st.caption("Model XGBoost yang menilai URL hanya dari teks domainnya. Dilatih pada dataset PhiUSIIL (UCI, 235.795 URL).")
-
 if artifact is None:
     st.error(f"Model `models/{MODEL_PATH.name}` untuk OS ini belum ada. Jalankan `uv run python scripts/train.py` "
              "di folder proyek, lalu muat ulang halaman ini.")
@@ -118,9 +117,6 @@ if artifact is None:
 if "url" not in st.session_state:
     st.session_state.url = ""
 
-with st.form("check"):
-    url = st.text_input("URL", key="url", placeholder="Tempel URL, misalnya https://www.tokopedia.com/cart")
-    submitted = st.form_submit_button("Periksa URL", type="primary")
 
 def use_example(example: str) -> None:
     # Callbacks run before the widgets are rebuilt, so the text input can still be updated here.
@@ -128,80 +124,105 @@ def use_example(example: str) -> None:
     st.session_state.run = True
 
 
-st.write("Coba contoh:")
-cols = st.columns(3)
-for i, (label, example) in enumerate(EXAMPLES.items()):
-    cols[i % 3].button(label, key=f"ex{i}", width="stretch", on_click=use_example, args=(example,))
+# Baris atas: kiri input, kanan hasil. Semua yang dipakai untuk memeriksa URL muat satu layar.
+st.title("Cek URL Phishing")
+col_input, col_result = st.columns(2, gap="large")
+col_input.caption("Model XGBoost yang menilai URL hanya dari teks domainnya. Dilatih pada dataset PhiUSIIL (UCI, 235.795 URL).")
 
-run = submitted or st.session_state.pop("run", False)
-if run:
-    url = st.session_state.url.strip()
-    if not url:
-        st.warning("Masukkan URL dulu, lalu tekan Periksa URL.")
+with col_input:
+    with st.form("check"):
+        url = st.text_input("URL", key="url", placeholder="Tempel URL, misalnya https://www.tokopedia.com/cart")
+        submitted = st.form_submit_button("Periksa URL", type="primary")
+
+    st.write("Coba contoh:")
+    cols = st.columns(3)
+    for i, (label, example) in enumerate(EXAMPLES.items()):
+        cols[i % 3].button(label, key=f"ex{i}", width="stretch", on_click=use_example, args=(example,))
+
+
+with col_result:
+    run = submitted or st.session_state.pop("run", False)
+    if not run:
+        st.info("Hasil pemeriksaan muncul di sini. Tempel URL di kiri atau pilih salah satu contoh.")
     else:
-        feats = extract_features(url)
-        prob_c, contribs_c, thr_c = predict(artifact, "C", feats)
-        prob_b, _, thr_b = predict(artifact, "B", feats)
-        label, kind = verdict(prob_c, thr_c)
+        url = st.session_state.url.strip()
+        if not url:
+            st.warning("Masukkan URL dulu, lalu tekan Periksa URL.")
+        else:
+            feats = extract_features(url)
+            prob_c, contribs_c, thr_c = predict(artifact, "C", feats)
+            prob_b, _, thr_b = predict(artifact, "B", feats)
+            label, kind = verdict(prob_c, thr_c)
 
-        getattr(st, kind)(f"**{label}**. Peluang phishing {prob_c:.0%} (batas phishing {thr_c:.0%}).")
+            getattr(st, kind)(f"**{label}**. Peluang phishing {prob_c:.0%} (batas phishing {thr_c:.0%}).")
 
-        ascii_host = feats["host"].encode("idna").decode("ascii", "ignore") if feats["n_non_ascii"] else feats["host"]
-        st.markdown(f"Domain yang dinilai: `{feats['host']}`")
-        if ascii_host != feats["host"]:
-            st.markdown(f"Bentuk asli yang dikirim browser: `{ascii_host}`")
-        st.markdown(f"Domain terdaftar: `{feats['registered_domain']}`")
+            # Dibuat setelah kotak vonis supaya vonis tetap di atas, selebar kolom hasil
+            col_result_1, col_result_2 = st.columns(2, gap="small")
 
-        st.subheader("Alasan utama")
-        for line in reasons(contribs_c, feats, toward_phishing=prob_c >= 0.5) or ["Tidak ada fitur yang menonjol."]:
-            st.markdown(f"- {line}")
+            with col_result_1:
+                ascii_host = feats["host"].encode("idna").decode("ascii", "ignore") if feats["n_non_ascii"] else feats["host"]
+                st.markdown(f"Domain yang dinilai: `{feats['host']}`  \nDomain terdaftar: `{feats['registered_domain']}`")
+                if ascii_host != feats["host"]:
+                    st.markdown(f"Bentuk asli yang dikirim browser: `{ascii_host}`")
 
-        st.subheader("Dengan dan tanpa fitur homograph")
-        left, right = st.columns(2)
-        left.metric("Tanpa fitur homograph (skenario B)", f"{prob_b:.0%}", verdict(prob_b, thr_b)[0], delta_color="off")
-        right.metric("Dengan fitur homograph (skenario C)", f"{prob_c:.0%}", label, delta_color="off")
-        if feats["mixed_script"] or feats["skeleton_brand_match"]:
-            st.caption("Domain ini memakai huruf yang mirip dengan huruf Latin. Di layar terlihat seperti nama asli, tapi bagi komputer berbeda.")
+                st.markdown("**Alasan utama**")
+                for line in reasons(contribs_c, feats, toward_phishing=prob_c >= 0.5) or ["Tidak ada fitur yang menonjol."]:
+                    st.markdown(f"- {line}")
+
+            with col_result_2:
+                st.markdown("**Dengan dan tanpa fitur homograph**")
+                st.metric("Tanpa fitur homograph (skenario B)", f"{prob_b:.0%}", verdict(prob_b, thr_b)[0], delta_color="off")
+                st.metric("Dengan fitur homograph (skenario C)", f"{prob_c:.0%}", label, delta_color="off")
+                if feats["mixed_script"] or feats["skeleton_brand_match"]:
+                    st.caption("Domain ini memakai huruf yang mirip dengan huruf Latin. Di layar terlihat seperti nama asli, tapi bagi komputer berbeda.")
 
 st.divider()
-st.header("Kinerja model")
-if metrics is None:
-    st.info("Laporan metrik belum ada. Jalankan ulang `scripts/train.py`.")
-else:
-    table = pd.DataFrame(metrics["results"]).rename(columns={
-        "scenario": "Skenario", "model": "Model", "precision": "Precision", "recall": "Recall",
-        "f1": "F1", "roc_auc": "ROC-AUC", "pr_auc": "PR-AUC", "accuracy": "Akurasi",
-        "homograph_miss_rate": "Homograph lolos", "idn_false_alarm": "Alarm palsu IDN",
-    })
-    st.dataframe(table, hide_index=True, width="stretch")
-    sizes = metrics["sizes"]
-    st.caption(
-        f"Data uji: {idn(sizes['test'])} URL. Set homograph: {idn(sizes['homograph'])} domain palsu buatan sendiri. "
-        f"Set IDN sah: {sizes['idn']} domain. Skenario A memakai 54 fitur asli termasuk jalan pintas; "
-        "B memakai fitur domain; C menambah fitur homograph."
-    )
 
-if eda is not None:
-    st.header("Jalan pintas di dataset")
-    st.write(
-        f"Aturan if-else tiga syarat (HTTPS, diawali www, URLSimilarityIndex = 100) sudah benar "
-        f"{str(eda['rule_accuracy']).replace('.', ',')}% tanpa machine learning. Penyebabnya terlihat dari format URL di bawah."
-    )
-    fmt = pd.DataFrame(eda["format"]).melt(id_vars="ciri", var_name="Kelas", value_name="Persen")
-    chart = (
-        alt.Chart(fmt, title="Persentase URL dengan ciri tertentu, per kelas")
-        .mark_bar()
-        .encode(
-            y=alt.Y("ciri:N", title=None, sort=None, axis=alt.Axis(labelLimit=240)),
-            x=alt.X("Persen:Q", scale=alt.Scale(domain=[0, 100])),
-            yOffset="Kelas:N",
-            color=alt.Color("Kelas:N", scale=alt.Scale(domain=["sah", "phishing"], range=["#1d5a7a", "#c0562b"])),
-            tooltip=["ciri", "Kelas", "Persen"],
+# Baris bawah: kiri kinerja model, kanan jalan pintas di dataset.
+col_metrics, col_eda = st.columns(2, gap="large")
+
+with col_metrics:
+    st.subheader("Kinerja model")
+    if metrics is None:
+        st.info("Laporan metrik belum ada. Jalankan ulang `scripts/train.py`.")
+    else:
+        table = pd.DataFrame(metrics["results"]).rename(columns={
+            "scenario": "Skenario", "model": "Model", "precision": "Precision", "recall": "Recall",
+            "f1": "F1", "roc_auc": "ROC-AUC", "pr_auc": "PR-AUC", "accuracy": "Akurasi",
+            "homograph_miss_rate": "Homograph lolos", "idn_false_alarm": "Alarm palsu IDN",
+        })
+        st.dataframe(table, hide_index=True, width="stretch")
+        sizes = metrics["sizes"]
+        st.caption(
+            f"Data uji: {idn(sizes['test'])} URL. Set homograph: {idn(sizes['homograph'])} domain palsu buatan sendiri. "
+            f"Set IDN sah: {sizes['idn']} domain. Skenario A memakai 54 fitur asli termasuk jalan pintas; "
+            "B memakai fitur domain; C menambah fitur homograph."
         )
-        .properties(height=260)
-    )
-    st.altair_chart(chart, width="stretch")
-    st.caption(
-        f"{idn(eda['rows'])} URL ({idn(eda['legit'])} sah, {idn(eda['phishing'])} phishing), "
-        f"{eda['duplicates']} duplikat, {eda['punycode_urls']} URL punycode (semuanya phishing)."
-    )
+
+with col_eda:
+    if eda is not None:
+        st.subheader("Jalan pintas di dataset")
+        st.write(
+            f"Aturan if-else tiga syarat (HTTPS, diawali www, URLSimilarityIndex = 100) sudah benar "
+            f"{str(eda['rule_accuracy']).replace('.', ',')}% tanpa machine learning. Penyebabnya terlihat dari format URL di bawah."
+        )
+        fmt = pd.DataFrame(eda["format"]).melt(id_vars="ciri", var_name="Kelas", value_name="Persen")
+        chart = (
+            alt.Chart(fmt, title="Persentase URL dengan ciri tertentu, per kelas")
+            .mark_bar()
+            .encode(
+                # Label dipecah per kata supaya kelima label muat tanpa disembunyikan karena bertumpuk
+                x=alt.X("ciri:N", title=None, sort=None,
+                        axis=alt.Axis(labelAngle=0, labelOverlap=False, labelExpr="split(datum.label, ' ')")),
+                y=alt.Y("Persen:Q", scale=alt.Scale(domain=[0, 100])),
+                xOffset="Kelas:N",
+                color=alt.Color("Kelas:N", scale=alt.Scale(domain=["sah", "phishing"], range=["#1d5a7a", "#c0562b"])),
+                tooltip=["ciri", "Kelas", "Persen"],
+            )
+            .properties(height=300)
+        )
+        st.altair_chart(chart, width="stretch")
+        st.caption(
+            f"{idn(eda['rows'])} URL ({idn(eda['legit'])} sah, {idn(eda['phishing'])} phishing), "
+            f"{eda['duplicates']} duplikat, {eda['punycode_urls']} URL punycode (semuanya phishing)."
+        )
