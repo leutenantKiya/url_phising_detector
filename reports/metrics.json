@@ -1,0 +1,114 @@
+{
+  "results": [
+    {
+      "scenario": "A",
+      "model": "XGBoost (fitur asli)",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "accuracy": 1.0,
+      "homograph_miss_rate": null,
+      "idn_false_alarm": null
+    },
+    {
+      "scenario": "B",
+      "model": "Logistic Regression",
+      "precision": 0.8298,
+      "recall": 0.5994,
+      "f1": 0.696,
+      "roc_auc": 0.8393,
+      "pr_auc": 0.8074,
+      "accuracy": 0.8157,
+      "homograph_miss_rate": 0.0695,
+      "idn_false_alarm": 1.0
+    },
+    {
+      "scenario": "B",
+      "model": "Random Forest",
+      "precision": 0.8721,
+      "recall": 0.569,
+      "f1": 0.6887,
+      "roc_auc": 0.8408,
+      "pr_auc": 0.8139,
+      "accuracy": 0.8189,
+      "homograph_miss_rate": 0.5154,
+      "idn_false_alarm": 0.4
+    },
+    {
+      "scenario": "B",
+      "model": "XGBoost",
+      "precision": 0.8796,
+      "recall": 0.5672,
+      "f1": 0.6896,
+      "roc_auc": 0.8492,
+      "pr_auc": 0.8213,
+      "accuracy": 0.8203,
+      "homograph_miss_rate": 0.571,
+      "idn_false_alarm": 0.6
+    },
+    {
+      "scenario": "C",
+      "model": "Logistic Regression",
+      "precision": 0.8306,
+      "recall": 0.6022,
+      "f1": 0.6982,
+      "roc_auc": 0.8403,
+      "pr_auc": 0.8083,
+      "accuracy": 0.8167,
+      "homograph_miss_rate": 0.0023,
+      "idn_false_alarm": 1.0
+    },
+    {
+      "scenario": "C",
+      "model": "Random Forest",
+      "precision": 0.8714,
+      "recall": 0.5912,
+      "f1": 0.7044,
+      "roc_auc": 0.8427,
+      "pr_auc": 0.8167,
+      "accuracy": 0.8254,
+      "homograph_miss_rate": 0.279,
+      "idn_false_alarm": 0.8
+    },
+    {
+      "scenario": "C",
+      "model": "XGBoost",
+      "precision": 0.8813,
+      "recall": 0.5725,
+      "f1": 0.6941,
+      "roc_auc": 0.8523,
+      "pr_auc": 0.8252,
+      "accuracy": 0.8224,
+      "homograph_miss_rate": 0.033,
+      "idn_false_alarm": 1.0
+    }
+  ],
+  "rule_baseline_accuracy": 99.99,
+  "thresholds": {
+    "B": 0.7473,
+    "C": 0.7216
+  },
+  "sizes": {
+    "train": 165759,
+    "val": 38250,
+    "test": 31361,
+    "homograph": 3093,
+    "idn": 5
+  },
+  "homograph_examples": [
+    "ρaypal.com",
+    "goоgle.com",
+    "gmaiӏ.com",
+    "уoutubе.com",
+    "applе.com",
+    "iclouԁ.com",
+    "microѕoft.com",
+    "oսtlook.com",
+    "οffiсe.com",
+    "Ιive.com",
+    "hotmɑil.com",
+    "fαcebоok.com"
+  ]
+}

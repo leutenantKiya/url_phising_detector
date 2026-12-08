@@ -1,0 +1,61 @@
+{
+  "rows": 235795,
+  "legit": 134850,
+  "phishing": 100945,
+  "duplicates": 425,
+  "punycode_urls": 154,
+  "rule_accuracy": 99.99,
+  "format": [
+    {
+      "ciri": "Diawali https://www.",
+      "sah": 100.0,
+      "phishing": 2.4
+    },
+    {
+      "ciri": "Memakai HTTPS",
+      "sah": 100.0,
+      "phishing": 49.2
+    },
+    {
+      "ciri": "Punya path setelah domain",
+      "sah": 0.0,
+      "phishing": 28.4
+    },
+    {
+      "ciri": "URLSimilarityIndex = 100",
+      "sah": 100.0,
+      "phishing": 0.8
+    },
+    {
+      "ciri": "Halaman tanpa judul",
+      "sah": 0.1,
+      "phishing": 32.2
+    }
+  ],
+  "top_tld": {
+    "sah": {
+      "com": 68785,
+      "org": 16524,
+      "uk": 6073,
+      "net": 3998,
+      "de": 3310,
+      "au": 2606,
+      "jp": 2082,
+      "edu": 1856,
+      "it": 1669,
+      "nl": 1536
+    },
+    "phishing": {
+      "com": 43769,
+      "app": 6368,
+      "co": 4964,
+      "io": 3769,
+      "net": 3099,
+      "ru": 2983,
+      "top": 2327,
+      "dev": 2312,
+      "org": 2269,
+      "site": 1477
+    }
+  }
+}

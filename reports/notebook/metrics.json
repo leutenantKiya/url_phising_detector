@@ -1,0 +1,148 @@
+{
+  "results": [
+    {
+      "scenario": "A",
+      "model": "XGBoost",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "accuracy": 1.0,
+      "homograph_miss_rate": null,
+      "idn_false_alarm": null
+    },
+    {
+      "scenario": "B",
+      "model": "LogReg",
+      "precision": 0.8298432601880877,
+      "recall": 0.5994022280590526,
+      "f1": 0.6960454354228018,
+      "roc_auc": 0.8393321028920837,
+      "pr_auc": 0.8073923049490466,
+      "accuracy": 0.8156946525939862,
+      "homograph_miss_rate": 0.08247170088695055,
+      "idn_false_alarm": 1.0
+    },
+    {
+      "scenario": "B",
+      "model": "XGBoost",
+      "precision": 0.887624466571835,
+      "recall": 0.5651661987138846,
+      "f1": 0.6906092634607935,
+      "roc_auc": 0.8519462599851519,
+      "pr_auc": 0.8224632350538748,
+      "accuracy": 0.821721246133733,
+      "homograph_miss_rate": 0.9174792963198902,
+      "idn_false_alarm": 0.2
+    },
+    {
+      "scenario": "B",
+      "model": "RandomForest",
+      "precision": 0.8796113770768798,
+      "recall": 0.5658001992573136,
+      "f1": 0.6886402469271895,
+      "roc_auc": 0.8464475421603229,
+      "pr_auc": 0.8183951619378556,
+      "accuracy": 0.8198718153120117,
+      "homograph_miss_rate": 0.8571078551477435,
+      "idn_false_alarm": 0.2
+    },
+    {
+      "scenario": "B",
+      "model": "DecisionTree",
+      "precision": 0.8648383937316356,
+      "recall": 0.5598224798478398,
+      "f1": 0.6796789091708819,
+      "roc_auc": 0.8330130733194172,
+      "pr_auc": 0.7966926690371148,
+      "accuracy": 0.8142278626319314,
+      "homograph_miss_rate": 0.90508158965061,
+      "idn_false_alarm": 0.0
+    },
+    {
+      "scenario": "B",
+      "model": "LinearSVC",
+      "precision": 0.8799640341675409,
+      "recall": 0.5318358844307581,
+      "f1": 0.6629784351360506,
+      "roc_auc": 0.8376580833821254,
+      "pr_auc": 0.8043936534362833,
+      "accuracy": 0.8096361723159338,
+      "homograph_miss_rate": 0.22183564463174402,
+      "idn_false_alarm": 0.4
+    },
+    {
+      "scenario": "C",
+      "model": "LogReg",
+      "precision": 0.8306058713304185,
+      "recall": 0.6022099447513812,
+      "f1": 0.6982043473695264,
+      "roc_auc": 0.8402987910308535,
+      "pr_auc": 0.8083124298588236,
+      "accuracy": 0.8167150282197634,
+      "homograph_miss_rate": 0.0037242122800999655,
+      "idn_false_alarm": 1.0
+    },
+    {
+      "scenario": "C",
+      "model": "XGBoost",
+      "precision": 0.887522961706938,
+      "recall": 0.5688796304682547,
+      "f1": 0.6933436361629319,
+      "roc_auc": 0.8536841988201457,
+      "pr_auc": 0.8248505854732638,
+      "accuracy": 0.8228372819744268,
+      "homograph_miss_rate": 0.031802812760327336,
+      "idn_false_alarm": 1.0
+    },
+    {
+      "scenario": "C",
+      "model": "RandomForest",
+      "precision": 0.8841687907108468,
+      "recall": 0.5655284847387012,
+      "f1": 0.6898304148483677,
+      "roc_auc": 0.8495448358373622,
+      "pr_auc": 0.8227620521379078,
+      "accuracy": 0.8209559644144,
+      "homograph_miss_rate": 0.3175871024648405,
+      "idn_false_alarm": 0.8
+    },
+    {
+      "scenario": "C",
+      "model": "DecisionTree",
+      "precision": 0.8606185567010309,
+      "recall": 0.5670682003441717,
+      "f1": 0.683664555579821,
+      "roc_auc": 0.8318465216797519,
+      "pr_auc": 0.7964278951460073,
+      "accuracy": 0.8152482382577086,
+      "homograph_miss_rate": 0.45445190375851424,
+      "idn_false_alarm": 0.4
+    },
+    {
+      "scenario": "C",
+      "model": "LinearSVC",
+      "precision": 0.88,
+      "recall": 0.5320170274431664,
+      "f1": 0.6631293745766539,
+      "roc_auc": 0.8383497697736497,
+      "pr_auc": 0.8049366224665112,
+      "accuracy": 0.8096999457925449,
+      "homograph_miss_rate": 0.01969912285000245,
+      "idn_false_alarm": 1.0
+    }
+  ],
+  "rule_baseline_accuracy": 0.9999043397850834,
+  "thresholds": {
+    "B": 0.7493964433670044,
+    "C": 0.7450981736183167
+  },
+  "sizes": {
+    "train": 165759,
+    "val": 38250,
+    "test": 31361,
+    "homograph": 20407,
+    "idn": 5
+  }
+}
